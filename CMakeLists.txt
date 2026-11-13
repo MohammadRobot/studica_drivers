@@ -19,13 +19,23 @@ if(BUILD_TESTING)
       ament_cmake_uncrustify
     )
   endif()
+  list(APPEND AMENT_LINT_AUTO_EXCLUDE ament_cmake_xmllint)
   ament_lint_auto_find_test_dependencies()
+  find_package(ament_cmake_xmllint REQUIRED)
+  ament_xmllint()
+  # Resolve the upstream schema locally so isolated test runs need no HTTP.
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/schema-catalog.xml"
+    "<catalog xmlns=\"urn:oasis:names:tc:entity:xmlns:xml:catalog\"><uri name=\"http://download.ros.org/schema/package_format3.xsd\" uri=\"${CMAKE_CURRENT_SOURCE_DIR}/test/schema/package_format3.xsd\"/></catalog>")
+  set_tests_properties(xmllint PROPERTIES
+    ENVIRONMENT "XML_CATALOG_FILES=${CMAKE_CURRENT_BINARY_DIR}/schema-catalog.xml")
 
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_titan_temperature test/test_titan_temperature.cpp)
   target_include_directories(test_titan_temperature PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
   ament_add_gtest(test_titan_enable_protocol test/test_titan_enable_protocol.cpp)
   target_include_directories(test_titan_enable_protocol PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  ament_add_gtest(test_titan_velocity test/test_titan_velocity.cpp)
+  target_include_directories(test_titan_velocity PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
 
 find_path(VMXPI_INCLUDE_DIR
@@ -72,6 +82,7 @@ set(DRIVER_HPP_HEADERS
   titan.hpp
   titan_enable_protocol.hpp
   titan_temperature.hpp
+  titan_velocity.hpp
   ultrasonic.hpp
 )
 

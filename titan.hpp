@@ -134,6 +134,8 @@ namespace studica_driver
             /** SET_MOTOR_SPEED (one frame per motor). Only applied when device is enabled; resend within
              * TITAN_CAN_KEEPALIVE_MS to avoid 200 ms timeout. */
             void SetSpeed(uint8_t motor, double speedCfg);
+            /** Checked duty-cycle write; rejects non-finite commands. */
+            bool TrySetSpeed(uint8_t motor, double speedCfg);
             /** Set all 4 channels to same duty (0..1). Sends 4 CAN frames, one per motor (Titan format [motor, duty,
              * inA, inB]). Resend within TITAN_CAN_KEEPALIVE_MS when holding. */
             void SetSpeedAll(double duty);

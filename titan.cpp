@@ -1,6 +1,8 @@
 #include "titan.hpp"
+#include <cmath>
 #include "titan_enable_protocol.hpp"
 #include "titan_temperature.hpp"
+#include "titan_velocity.hpp"
 
 using namespace studica_driver;
 
@@ -594,8 +596,13 @@ bool Titan::GetCypherAnglesFresh(double angles[4], bool& is_fresh, uint64_t* out
 
 void Titan::SetSpeed(uint8_t motor, double speedCfg)
 {
-    if (motor > 3)
-        return;
+    TrySetSpeed(motor, speedCfg);
+}
+
+bool Titan::TrySetSpeed(uint8_t motor, double speedCfg)
+{
+    if (motor > 3 || !std::isfinite(speedCfg))
+        return false;
     /* Apply invert (direction) for this channel. */
     if (motor == 0 && invertMotor0)
         speedCfg *= -1;
@@ -627,7 +634,7 @@ void Titan::SetSpeed(uint8_t motor, double speedCfg)
     }
     /* Titan format: one frame per motor [motor, duty, inA, inB] */
     uint8_t data[8] = {motor, static_cast<uint8_t>(duty), inA, inB, 0, 0, 0, 0};
-    Titan::Write(GetAddress(SET_MOTOR_SPEED), data, 0);
+    return Titan::Write(GetAddress(SET_MOTOR_SPEED), data, 0);
 }
 
 void Titan::SetSpeedAll(double duty)
@@ -772,9 +779,9 @@ bool Titan::TrySetTargetVelocity(uint8_t motor, float velocityRpm)
     if ((motor == 0 && invertMotor0) || (motor == 1 && invertMotor1) ||
         (motor == 2 && invertMotor2) || (motor == 3 && invertMotor3))
         velocityRpm = -velocityRpm;
-    float rpmScaled = velocityRpm * kRpmScale;
-    int32_t rpm32 =
-        (rpmScaled >= 0.0f) ? static_cast<int32_t>(rpmScaled + 0.5f) : static_cast<int32_t>(rpmScaled - 0.5f);
+    int32_t rpm32 = 0;
+    if (!titan_protocol::encode_velocity_rpm(velocityRpm, rpm32))
+        return false;
     uint8_t data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
     data[0] = motor;
     data[1] = static_cast<uint8_t>(rpm32 & 0xFF);

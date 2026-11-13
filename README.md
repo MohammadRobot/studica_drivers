@@ -27,7 +27,8 @@ Driver sources are synced with `Studica-Robotics/ROS2` `main` at commit
 From your workspace root:
 
 ```bash
-cd ~/ros2_ws
+source /opt/ros/humble/setup.bash
+cd ~/studica_ws
 colcon build --packages-select studica_drivers
 source install/setup.bash
 ```
@@ -102,7 +103,7 @@ Available C++ examples (one per driver):
 Before running examples:
 
 ```bash
-cd ~/ros2_ws
+cd ~/studica_ws
 source install/setup.bash
 ```
 
@@ -116,7 +117,7 @@ make
 Run examples individually:
 
 ```bash
-cd ~/ros2_ws/src/studica_drivers/examples/<example_directory>
+cd ~/studica_ws/src/studica_drivers/examples/<example_directory>
 make
 sudo ./<example_binary>
 ```
@@ -124,7 +125,7 @@ sudo ./<example_binary>
 Parsec supports CAN and USB modes:
 
 ```bash
-cd ~/ros2_ws/src/studica_drivers/examples/parsec_example
+cd ~/studica_ws/src/studica_drivers/examples/parsec_example
 make
 sudo ./parsec_example can 0
 ./parsec_example usb /dev/ttyACM0
