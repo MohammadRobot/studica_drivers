@@ -143,3 +143,13 @@ bash scripts/check_repository_hygiene.sh
 The check rejects tracked ELF binaries, editor backups, and cache files. It
 also dry-runs the `all` target in every example directory. CI runs the same
 command before building the ROS package.
+
+## ROS 2 integration and time domains
+
+Treat CAN feedback timestamps as device timestamps. They are not Unix time.
+Leave controller freshness and timeout checks in their existing steady time domain.
+The VMXPi ROS 2 adapter stamps `sensor_msgs/msg/BatteryState` at acquisition
+and publishes the original voltage and charge fraction at 1 Hz. Rounding is
+a dashboard concern. Host time synchronization belongs to Ubuntu chrony.
+Monitor timestamp health through the existing ROS 2 `/diagnostics` topic.
+No additional clock service or battery transport belongs in this driver.
